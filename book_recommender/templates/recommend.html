@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Recommender System - Futuristic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');
+
+        /* Base Text */
+        .text-white { color: #aaffff; }
+
+        /* Page background */
+        body {
+            background: radial-gradient(circle at center, #001f33, #00091a);
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas for particle background */
+        #particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* Navbar style */
+        .navbar {
+            background-color: #00a65a;
+            border-radius: 0;
+            box-shadow: 0 0 20px #00fff7;
+        }
+        .navbar-brand, .navbar-nav li a {
+            color: white !important;
+            text-shadow: 0 0 6px #00fff7;
+            font-weight: bold;
+        }
+        .navbar-nav li a:hover {
+            color: #00fff7 !important;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 4rem;
+            text-shadow: 0 0 10px #00fff7;
+            animation: glowPulse 3s infinite alternate;
+        }
+
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 10px #00fff7; }
+            50% { text-shadow: 0 0 25px #00fff7; }
+            100% { text-shadow: 0 0 10px #00fff7; }
+        }
+
+        /* Container for 3D cards */
+        .row {
+            perspective: 1200px;
+        }
+
+        /* Glassmorphism Card Style */
+        .card {
+            background: rgba(0, 255, 255, 0.15);
+            border-radius: 24px;
+            border: 1.5px solid #00fff7;
+            box-shadow: 0 0 20px #00fff7, inset 0 0 50px #00fff7;
+            backdrop-filter: blur(18px);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            color: #aaffff;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            user-select: none;
+            filter: drop-shadow(0 0 8px #00fff7);
+            transform-style: preserve-3d;
+            animation: floatCard 6s ease-in-out infinite;
+        }
+
+        @keyframes floatCard {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Card hover */
+        .card:hover {
+            box-shadow: 0 0 60px 10px #00fff7, inset 0 0 100px #00fff7;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .card-img-top {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .card-img-top {
+            transform: scale(1.05) rotateZ(1deg);
+        }
+
+        .card h4, .card p {
+            margin: 0.3rem 0;
+            text-shadow: 0 0 6px #00fff7;
+        }
+
+        /* Input Form */
+        form input[type="text"] {
+            border-radius: 12px;
+        }
+        form input[type="submit"] {
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 900px) {
+            .col-md-3 {
+                width: 90%;
+                margin: 20px auto !important;
+            }
+            .card:hover {
+                transform: scale(1.03);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particle-bg"></canvas>
+
+<nav class="navbar">
+    <a class="navbar-brand">My Book Recommender</a>
+    <ul class="nav navbar-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/recommend">Recommend</a></li>
+        <li><a>Contact</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>Recommend Books</h1>
+            <form action="/recommend_books" method="post">
+                <input name="user_input" type="text" class="form-control"><br>
+                <input type="submit" class="btn btn-lg btn-warning">
+            </form>
+        </div>
+
+        {% if data %}
+            {% for i in data %}
+            <div class="col-md-3" style="margin-top:50px">
+                <div class="card">
+                    <div class="card-body">
+                        <img class="card-img-top" src="{{i[2]}}">
+                        <p class="text-white">{{i[0]}}</p>
+                        <h4 class="text-white">{{i[1]}}</h4>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // 3D Tilt Effect
+    const cards = document.querySelectorAll('.card');
+    document.addEventListener('mousemove', e => {
+        const x = (window.innerWidth / 2 - e.clientX) / 25;
+        const y = (window.innerHeight / 2 - e.clientY) / 25;
+        cards.forEach(card => {
+            card.style.transform = `rotateY(${x}deg) rotateX(${-y}deg) translateZ(0px)`;
+        });
+    });
+    document.addEventListener('mouseleave', () => {
+        cards.forEach(card => card.style.transform = `rotateY(0deg) rotateX(0deg)`);
+    });
+
+    // Particle Background with Connecting Lines
+    const canvas = document.getElementById('particle-bg');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 1;
+            this.speedX = (Math.random() - 0.5) * 0.5;
+            this.speedY = (Math.random() - 0.5) * 0.5;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x > canvas.width) this.x = 0;
+            if (this.x < 0) this.x = canvas.width;
+            if (this.y > canvas.height) this.y = 0;
+            if (this.y < 0) this.y = canvas.height;
+        }
+        draw() {
+            ctx.fillStyle = '#00fff7';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    const particlesArray = [];
+    for(let i=0; i<150; i++) particlesArray.push(new Particle());
+
+    function connectParticles() {
+        for(let a=0; a<particlesArray.length; a++) {
+            for(let b=a; b<particlesArray.length; b++) {
+                const dx = particlesArray[a].x - particlesArray[b].x;
+                const dy = particlesArray[a].y - particlesArray[b].y;
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                if(distance < 120) {
+                    ctx.strokeStyle = `rgba(0,255,247,${1 - distance/120})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                    ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        particlesArray.forEach(p => { p.update(); p.draw(); });
+        connectParticles();
+        requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
